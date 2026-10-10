@@ -1,0 +1,61 @@
+package com.easylive.handler;
+
+import com.easylive.entity.enums.ResponseCodeEnum;
+import com.easylive.exception.BusinessException;
+import com.easylive.entity.vo.ResponseVO;
+import com.easylive.utils.JsonUtils;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.annotation.Order;
+import org.springframework.core.io.buffer.DataBuffer;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.server.reactive.ServerHttpResponse;
+import org.springframework.stereotype.Component;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.server.ServerWebExchange;
+import org.springframework.web.server.WebExceptionHandler;
+import reactor.core.publisher.Mono;
+
+import java.nio.charset.StandardCharsets;
+
+@Component
+@Slf4j
+@Order(-1)
+public class GatewayExceptionHandler implements WebExceptionHandler {
+    protected static final String STATUC_ERROR = "error";
+    @Override
+    public Mono<Void> handle(ServerWebExchange exchange, Throwable ex) {
+        ResponseVO responseVO = getResponseVO(ex);
+        ServerHttpResponse response = exchange.getResponse();
+        response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
+        DataBuffer dataBuffer = response.bufferFactory().wrap(JsonUtils.convertObj2Json(responseVO).getBytes(StandardCharsets.UTF_8));
+        return response.writeWith(Mono.just(dataBuffer));
+    }
+    public ResponseVO getResponseVO(Throwable ex) {
+        ResponseVO responseVO = new ResponseVO();
+        if(ex instanceof ResponseStatusException){
+            ResponseStatusException responseStatusException = (ResponseStatusException) ex;
+            if(HttpStatus.NOT_FOUND==responseStatusException.getStatus()){
+                responseVO.setCode(ResponseCodeEnum.CODE_404.getCode());
+                responseVO.setInfo(ResponseCodeEnum.CODE_404.getMsg());
+                return responseVO;
+            }else if(HttpStatus.SERVICE_UNAVAILABLE == responseStatusException.getStatus()){
+                responseVO.setCode(ResponseCodeEnum.CODE_503.getCode());
+                responseVO.setInfo(ResponseCodeEnum.CODE_503.getMsg());
+                return responseVO;
+            }else{
+                responseVO.setCode(responseStatusException.getStatus().value());
+                responseVO.setInfo(ResponseCodeEnum.CODE_500.getMsg());
+                return  responseVO;
+            }
+        }else if(ex instanceof BusinessException){
+            BusinessException exception = (BusinessException) ex;
+            responseVO.setCode(exception.getCodeEnum().getCode());
+            responseVO.setInfo(exception.getCodeEnum().getMsg());
+            return responseVO;
+        }
+        responseVO.setInfo(ResponseCodeEnum.CODE_500.getMsg());
+        responseVO.setStatus(ResponseCodeEnum.CODE_500.getMsg());
+        return responseVO;
+    }
+}
