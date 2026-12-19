@@ -1,6 +1,6 @@
 # Easylive Cloud
 
-基于 Spring Cloud 的在线直播平台后端，采用微服务架构，按业务拆分为网关、用户端、管理端、资源服务和互动服务。
+基于 Spring Cloud 的视频社区平台后端，采用微服务架构，按业务拆分为网关、用户端、管理端、资源服务和互动服务。
 
 > 学习/练手项目，用于实践 Spring Cloud 微服务、服务治理、分布式事务和常见中间件。
 
@@ -27,7 +27,7 @@
 | easylive-cloud-web | 用户端业务服务 |
 | easylive-cloud-admin | 管理端业务服务 |
 | easylive-cloud-resource | 资源与文件服务 |
-| easylive-cloud-interact | 直播互动相关服务 |
+| easylive-cloud-interact | 内容互动相关服务 |
 | easylive-cloud-common | 通用组件、缓存与公共实体 |
 | easylive-cloud-base | 基础常量、异常、工具类 |
 
